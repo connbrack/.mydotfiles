@@ -1,0 +1,112 @@
+# vim: filetype=bash
+
+# cybr - borgmatic wrapper
+#   cybr backup <local|cloud>   create archive
+#   cybr tidy   <local|cloud>   prune + compact
+#   cybr list   <local|cloud>   list archives
+#   cybr mount  <local|cloud>   mount repo at /mnt/borg/<repo>
+#   cybr umount <local|cloud>   unmount /mnt/borg/<repo>
+
+_CYBR_REPOS=(local cloud)
+_CYBR_CMDS=(backup tidy list mount umount)
+_CYBR_MNT=/mnt/borg
+
+_cybr_help() {
+    cat <<'EOF'
+Usage: cybr <command> <repository>
+
+Commands:
+  backup <local|cloud>   Create archive (borgmatic create --stats)
+  tidy   <local|cloud>   Prune old archives, then compact repository
+  list   <local|cloud>   List archives (borgmatic repo-list)
+  mount  <local|cloud>   Mount all archives at /mnt/borg/<repo>
+  umount <local|cloud>   Unmount /mnt/borg/<repo>
+
+Options:
+  -h, --help             Show this help
+
+Examples:
+  cybr backup local
+  cybr tidy cloud
+EOF
+}
+
+_cybr_check_repo() {
+    local repo="$1"
+    if [[ -z "$repo" ]]; then
+        echo "cybr: missing repository (local|cloud)" >&2
+        return 1
+    fi
+    if [[ ! " ${_CYBR_REPOS[*]} " =~ " ${repo} " ]]; then
+        echo "cybr: unknown repository '$repo' (local|cloud)" >&2
+        return 1
+    fi
+}
+
+cybr() {
+    local cmd="$1" repo="$2"
+
+    case "$cmd" in
+        -h|--help|help|"")
+            _cybr_help
+            return 0
+            ;;
+        backup|tidy|list|mount|umount)
+            [[ "$repo" == "-h" || "$repo" == "--help" ]] && { _cybr_help; return 0; }
+            _cybr_check_repo "$repo" || return 1
+            ;;&
+        backup)
+            sudo borgmatic create --repository "$repo" --verbosity 1 --stats
+            ;;
+        tidy)
+            sudo borgmatic prune --repository "$repo" --verbosity 1 --stats &&
+                sudo borgmatic compact --repository "$repo" --verbosity 1
+            ;;
+        list)
+            sudo borgmatic repo-list --repository "$repo"
+            ;;
+        mount)
+            local mnt="$_CYBR_MNT/$repo"
+            if mountpoint -q "$mnt"; then
+                echo "cybr: $mnt already mounted" >&2
+                return 1
+            fi
+            sudo mkdir -p "$mnt" &&
+                sudo borgmatic mount --repository "$repo" --mount-point "$mnt" \
+                    --options "allow_other,uid=$(id -u),gid=$(id -g)" &&
+                echo "Mounted $repo at $mnt" &&
+                cd "$mnt"
+            ;;
+        umount)
+            local mnt="$_CYBR_MNT/$repo"
+            if ! mountpoint -q "$mnt"; then
+                echo "cybr: $mnt not mounted" >&2
+                return 1
+            fi
+            # Leave mount first, else umount fails: target is busy
+            [[ "$PWD/" == "$mnt/"* ]] && cd ~
+            sudo borgmatic umount --mount-point "$mnt" &&
+                echo "Unmounted $mnt"
+            ;;
+        *)
+            echo "cybr: unknown command '$cmd'" >&2
+            _cybr_help >&2
+            return 1
+            ;;
+    esac
+}
+
+_cybr_complete() {
+    local cur="${COMP_WORDS[COMP_CWORD]}"
+    case "$COMP_CWORD" in
+        1) COMPREPLY=($(compgen -W "${_CYBR_CMDS[*]} -h --help" -- "$cur")) ;;
+        2)
+            case "${COMP_WORDS[1]}" in
+                backup|tidy|list|mount|umount) COMPREPLY=($(compgen -W "${_CYBR_REPOS[*]}" -- "$cur")) ;;
+            esac
+            ;;
+        *) COMPREPLY=() ;;
+    esac
+}
+
+complete -F _cybr_complete cybr

@@ -13,7 +13,8 @@ function backup() {
 	#     "files"
 	#   ],
 	#   "exclude_patterns": [
-	#     "**/.venv/**"
+	#     ".venv/",
+	#     "node_modules/"
 	#   ]
 	# }
 
@@ -39,7 +40,7 @@ function backup() {
 				path=$(readlink -f "$local_path")
 				echo -e "\x1b[30;42m Backing up: $folder \x1b[m"
 				mkdir -p "$path/$folder"
-				rsync -ah --delete --info=progress2,stats1 "$HOME/$folder/" "$path/$folder/"
+				rsync -ah --delete --delete-excluded --info=progress2,stats1 "${exclude_args[@]}" "$HOME/$folder/" "$path/$folder/"
 				echo
 			done
 		fi
