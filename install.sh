@@ -190,9 +190,6 @@ if [ $py -eq 1 ]; then
     else
       sudo dnf install -y uv
     fi
-
-    mkdir ~/.uv
-    uv --directory ~/.uv venv
   fi
 fi
 
