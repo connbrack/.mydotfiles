@@ -1,0 +1,21 @@
+{
+	"name": "pi-bang",
+	"version": "0.1.0",
+	"description": "Bang shortcuts for pi prompts: type !s and it expands to \"search the web\"",
+	"license": "GPL-3.0",
+	"type": "module",
+	"keywords": [
+		"pi-package"
+	],
+	"files": [
+		"index.ts",
+		"config/",
+		"README.md",
+		"LICENSE"
+	],
+	"pi": {
+		"extensions": [
+			"./index.ts"
+		]
+	}
+}

@@ -65,6 +65,17 @@ sudo dnf copr enable -y duxlabs/dms
   xdg-user-dirs kitty wl-clipboard \
   google-noto-sans-fonts google-noto-emoji-fonts
  
+# ---------------------------------------------------------------- Nerd Font (FiraCode Nerd Font Mono)
+# Not packaged in Fedora repos; install from upstream release into ~/.local/share/fonts
+"${DNF[@]}" curl tar xz fontconfig
+NF_DIR="$HOME/.local/share/fonts/FiraCodeNerdFont"
+if ! fc-list | grep -qi 'FiraCode Nerd Font Mono'; then
+  mkdir -p "$NF_DIR"
+  curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.tar.xz \
+    | tar -xJ -C "$NF_DIR" --wildcards '*NerdFontMono-*.ttf'
+  fc-cache -f "$NF_DIR"
+fi
+
 # ---------------------------------------------------------------- apps
 "${DNF[@]}" \
   firefox \
@@ -72,6 +83,9 @@ sudo dnf copr enable -y duxlabs/dms
   showtime decibels \
   gnome-calculator gnome-disk-utility baobab \
   snapshot gnome-font-viewer
+
+# gjs: runtime for decibels (music player); not pulled in as a dependency
+"${DNF[@]}" gjs
  
 # ---------------------------------------------------------------- codecs (RPM Fusion)
 sudo dnf swap -y ffmpeg-free ffmpeg --allowerasing || true
@@ -89,6 +103,17 @@ xdg-user-dirs-update
 "${DNF[@]}" adw-gtk3-theme
 gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+
+# Catppuccin Macchiato for Qt/KDE apps (e.g. KDE Connect)
+# Requires QT_QPA_PLATFORMTHEME "kde" in the niri config environment block.
+"${DNF[@]}" plasma-integration plasma-workspace kdeconnectd
+CTP_TMP=$(mktemp -d)
+curl -fsSL https://github.com/catppuccin/kde/archive/refs/heads/main.tar.gz \
+  | tar -xz -C "$CTP_TMP" --strip-components=1
+mkdir -p "$HOME/.local/share/color-schemes"
+cp "$CTP_TMP"/generated/color-schemes/CatppuccinMacchiato*.colors "$HOME/.local/share/color-schemes/"
+rm -rf "$CTP_TMP"
+plasma-apply-colorscheme CatppuccinMacchiatoMauve || true
  
 echo "Done. Configure greetd/niri, then reboot."
  

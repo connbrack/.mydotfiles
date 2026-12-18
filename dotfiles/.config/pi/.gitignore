@@ -1,0 +1,28 @@
+# Ignore everything at the top of ~/.pi
+/*
+!/.gitignore
+!/setup.sh
+
+# Allow the agent folder, then ignore everything inside it...
+!/agent/
+/agent/*
+
+# ...except the config needed to rebuild
+!/agent/settings.json
+!/agent/AGENTS.md
+!/agent/mcp.json
+!/agent/keybindings.json
+!/agent/models.json
+!/agent/themes/
+!/agent/extensions/
+!/agent/prompts/
+!/agent/skills/
+!/agent/agents/
+
+# Junk that can appear inside allowed folders
+node_modules/
+**/logs/
+*.log
+*-cache.json
+*-stats.json
+.DS_Store

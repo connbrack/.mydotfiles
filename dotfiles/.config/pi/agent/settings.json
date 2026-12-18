@@ -1,0 +1,54 @@
+{
+  "lastChangelogVersion": "1.10.0",
+  "packages": [
+    "git:github.com/connbrack/vipir",
+    "git:github.com/connbrack/pi-fingers",
+    "npm:pi-zentui",
+    "npm:@izhimu/pi-caveman",
+    "npm:pi-web-access",
+    "npm:@tintinweb/pi-subagents",
+    "npm:@saccolabs/pi-claude-cli",
+    "npm:pi-claude-code-ui",
+    "npm:catppuccin-pi-theme",
+    "npm:@ooo-razum/pi-open-webui"
+  ],
+  "warnings": {
+    "anthropicExtraUsage": true
+  },
+  "hideThinkingBlock": true,
+  "defaultProvider": "pi-claude-cli",
+  "defaultModel": "claude-opus-5-5",
+  "quietStartup": "header",
+  "enabledModels": [
+    "open-webui/qwen3.8:27b",
+    "open-webui/qwen3.5:9b",
+    "pi-claude-cli/claude-opus-5-5",
+    "pi-claude-cli/claude-sonnet-5-5"
+  ],
+  "defaultThinkingLevel": "low",
+  "showHardwareCursor": true,
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@izhimu/pi-caveman\",\"scope\":\"user\"}": "0.6.2",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
+    "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.27.0",
+    "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.116"
+  },
+  "theme": "catppuccin-macchiato",
+  "terminalTheme": false,
+  "diffTheme": "catppuccin-macchiato",
+  "diffColors": {
+    "bgAdd": "#384248",
+    "bgDel": "#423548",
+    "bgAddHighlight": "#4b5d55",
+    "bgDelHighlight": "#604456",
+    "bgGutterAdd": "#313943",
+    "bgGutterDel": "#383143",
+    "bgEmpty": "#24273a",
+    "fgAdd": "#a6da95",
+    "fgDel": "#ed8796",
+    "fgDim": "#6e738d",
+    "fgLnum": "#8087a2",
+    "fgRule": "#494d64",
+    "fgStripe": "#24273a"
+  }
+}

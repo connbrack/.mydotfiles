@@ -1,7 +1,0 @@
-{
-  "directories": {
-    "write": [
-      "~/.pi/agent"
-    ]
-  }
-}

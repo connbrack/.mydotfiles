@@ -113,6 +113,10 @@ command -v go &>/dev/null && export PATH="$(go env GOPATH)/bin:$PATH"
 [ -s "${HOME}/.g/env" ] && \. "${HOME}/.g/env"
 
 
+# pi: config in ~/.config/pi, sessions in ~/.local/share/pi
+export PI_CODING_AGENT_DIR="$HOME/.config/pi/agent"
+export PI_CODING_AGENT_SESSION_DIR="$HOME/.local/share/pi/sessions"
+
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
@@ -149,3 +153,4 @@ fi
 
 # -------------------------- Finally ---------------------------
 [[ ! ${BLE_VERSION-} ]] || ble-attach
+
